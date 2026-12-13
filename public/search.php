@@ -18,12 +18,17 @@ if ($q !== '') {
         AND name LIKE '%$q%'";
     $rows = $pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC);	
 }
+$stmt = $pdo->prepare('SELECT display_name FROM users WHERE id = ?');
+$stmt->execute([$_SESSION['user_id']]);
+$me = $stmt->fetch(PDO::FETCH_ASSOC);
 ?>
 <!DOCTYPE html>
 <html lang="ja">
 <head><meta charset="utf-8"><title>顧客検索</title></head>
 <body>
 <h1>顧客検索</h1>
+<p>ようこそ <?= $me['display_name'] ?> さん</p>
+<?php // ★意図的にエスケープしない（FLAG4 保存型XSS） ?>
 <form method="GET" action="search.php">
     <input type="text" name="q" placeholder="顧客名で検索">
     <button type="submit">検索</button>
@@ -43,7 +48,7 @@ if ($q !== '') {
     </ul>
 <?php endif; ?>
 
-<p><a href="fetch.php">画像URL取得</a> | <a href="admin.php">管理者画面</a> 
+<p><a href="profile.php">プロフィール編集</a> | <a href="admin.php">管理者画面</a> 
 
 <?php
 
